@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h2>Login</h2>
+
+    <form id="loginForm" action="login.php" method="POST">
+        <label>Username:</label><br>
+        <input type="text" name="username" required><br><br>
+
+        <label>Password:</label><br>
+        <input type="password" name="password" required><br><br>
+
+        <button id="submitBtn" type="submit">Login</button>
+    </form>
+
+    <p>Don't have an account? <a href="signup.html">Signup</a></p>
+
+<script>
+(function(){
+    const MAX_ATTEMPTS = 3;
+    const key = 'loginAttempts';
+
+    // helper to read query params
+    function getQueryParam(name) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(name);
+    }
+
+    // disable form if attempts exceeded
+    function disableForm() {
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').textContent = 'Locked';
+        const note = document.createElement('p');
+        note.style.textAlign = 'center';
+        note.style.color = '#b21';
+        note.textContent = 'Too many failed login attempts. Try again later.';
+        document.body.appendChild(note);
+    }
+
+    // init
+    let attempts = parseInt(localStorage.getItem(key) || '0', 10);
+
+    // If server returned an error flag, increment attempts
+    const serverError = getQueryParam('error'); // e.g. ?error=1 or ?error=nouser
+    if (serverError) {
+        attempts = attempts + 1;
+        localStorage.setItem(key, attempts);
+        const remaining = Math.max(0, MAX_ATTEMPTS - attempts);
+        if (attempts >= MAX_ATTEMPTS) {
+            alert('Too many failed attempts. Your login form is locked.');
+            disableForm();
+        } else {
+            alert('Login failed. Remaining attempts: ' + remaining);
+        }
+        // remove query string so refresh doesn't increment again
+        history.replaceState(null, '', window.location.pathname);
+    } else {
+        // no server error: check if attempts already exceed limit from earlier
+        if (attempts >= MAX_ATTEMPTS) {
+            disableForm();
+        }
+    }
+
+})();
+</script>
+</body>
+</html>
